@@ -1,0 +1,57 @@
+﻿@page
+@model MedGuard.Pages.Account.AccessDeniedModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>MedGuard | Adgang afvist</title>
+
+    <link rel="stylesheet"
+          href="~/css/medguard.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <main class="access-denied-page">
+
+        <section class="access-denied-card">
+
+            <div class="denied-symbol">!</div>
+
+            <span class="eyebrow">
+                MEDGUARD SECURITY
+            </span>
+
+            <h1>Adgang afvist</h1>
+
+            <p>
+                Du har ikke de nødvendige rettigheder
+                til at tilgå denne ressource.
+            </p>
+
+            <span class="error-code">
+                HTTP 403 · Forbidden
+            </span>
+
+            <a asp-page="/Index"
+               class="primary-button">
+                Tilbage til patientportalen
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

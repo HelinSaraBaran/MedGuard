@@ -1,0 +1,582 @@
+﻿@page
+@model MedGuard.Pages.IndexModel
+@using MedGuard.Core.Enums
+@using MedGuard.Core.Models
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>MedGuard | Patientportal</title>
+
+    <link rel="stylesheet"
+          href="~/css/medguard.css"
+          asp-append-version="true" />
+
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="portal-header">
+
+        <div class="brand">
+
+            <div class="brand-symbol">+</div>
+
+            <div>
+                <h1>MedGuard</h1>
+                <span>Clinical Intelligence Platform</span>
+            </div>
+
+        </div>
+
+        <div class="header-actions">
+
+            <span class="system-label">
+                Lokal AI · Qwen2.5 3B
+            </span>
+
+            <form method="post"
+                  asp-page="/Account/Logout"
+                  asp-antiforgery="true">
+
+                <button type="submit"
+                        class="logout-button">
+                    Log ud
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+    <main class="portal-layout">
+
+        <!-- Employee and patient overview -->
+        <aside class="sidebar">
+
+            <section class="employee-profile">
+
+                <div class="employee-avatar">
+                    @(string.IsNullOrWhiteSpace(Model.EmployeeName)
+                                        ? "?"
+                                        : Model.EmployeeName.Substring(0, 1))
+                </div>
+
+                <div>
+
+                    <h2>@Model.EmployeeName</h2>
+
+                    <p>@Model.EmployeeDepartment</p>
+
+                </div>
+
+                <span class="access-badge">
+                    Autentificeret medarbejder
+                </span>
+
+            </section>
+
+            <section class="patient-navigation">
+
+                <div class="section-heading">
+
+                    <h2>Mine patienter</h2>
+
+                    <span class="patient-count">
+                        @Model.AuthorizedPatients.Count
+                    </span>
+
+                </div>
+
+                @if (Model.AuthorizedPatients.Count == 0)
+                {
+                    <p class="empty-text">
+                        Ingen tilgængelige patienter.
+                    </p>
+                }
+
+                @foreach (Patient patient in Model.AuthorizedPatients)
+                {
+                    <a asp-page="/Index"
+                       asp-route-SelectedPatientId="@patient.Id"
+                       class="patient-link @(Model.SelectedPatient?.Id == patient.Id ? "active" : "")">
+
+                        <div class="patient-avatar">
+                            @(patient.Name.Substring(0, 1))
+                        </div>
+
+                        <div>
+
+                            <strong>@patient.Name</strong>
+
+                            <span>
+                                Patient-ID: @patient.Id
+                            </span>
+
+                        </div>
+
+                        <span class="patient-arrow">›</span>
+
+                    </a>
+                }
+
+            </section>
+
+            <section class="access-information">
+
+                <h3>Adgangsrettigheder</h3>
+
+                <p>
+                    Du har adgang til patienter i
+                    @Model.EmployeeDepartment.
+                </p>
+
+                <p>
+                    Patientadgang kontrolleres af systemet.
+                </p>
+
+            </section>
+
+        </aside>
+
+        <!-- Patient journal -->
+        <section class="journal-panel">
+
+            <div class="panel-heading">
+
+                <span class="eyebrow">
+                    PATIENT MANAGEMENT
+                </span>
+
+                <h2>Patientjournal</h2>
+
+                <p>
+                    Se patientens sundhedsfaglige oplysninger.
+                </p>
+
+            </div>
+
+            @if (Model.SelectedPatient != null)
+            {
+                <div class="journal-content">
+
+                    <div class="journal-profile">
+
+                        <div class="journal-avatar">
+                            @(Model.SelectedPatient.Name.Substring(0, 1))
+                        </div>
+
+                        <h3>@Model.SelectedPatient.Name</h3>
+
+                        <span class="access-badge">
+                            Autoriseret adgang
+                        </span>
+
+                    </div>
+
+                    <div class="journal-field">
+
+                        <span>Patient-ID</span>
+
+                        <strong>
+                            @Model.SelectedPatient.Id
+                        </strong>
+
+                    </div>
+
+                    <div class="journal-field">
+
+                        <span>Afdeling</span>
+
+                        <strong>
+                            @Model.SelectedPatient.Department
+                        </strong>
+
+                    </div>
+
+                    <div class="journal-field">
+
+                        <span>Diagnose</span>
+
+                        <strong>
+                            @Model.SelectedPatient.Diagnosis
+                        </strong>
+
+                    </div>
+
+                    <div class="journal-notes">
+
+                        <h3>Journalnotater</h3>
+
+                        <p>@Model.SelectedPatient.MedicalNotes</p>
+
+                    </div>
+
+                    <a asp-page="/Index"
+                       class="secondary-button">
+
+                        Luk patientjournal
+
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+
+                    <div class="empty-icon">+</div>
+
+                    <h3>Ingen patient valgt</h3>
+
+                    <p>
+                        Vælg en patient fra patientoversigten
+                        for at åbne journalen.
+                    </p>
+
+                </div>
+            }
+
+        </section>
+
+        <!-- AI assistant -->
+        <section class="assistant-panel">
+
+            <div class="panel-heading">
+
+                <div class="assistant-heading">
+
+                    <div>
+
+                        <span class="eyebrow">
+                            CLINICAL AI
+                        </span>
+
+                        <h2>AI-assistent</h2>
+
+                    </div>
+
+                    <a asp-page="/Index"
+                       asp-route-SelectedPatientId="@Model.SelectedPatientId"
+                       class="secondary-button">
+
+                        Ny samtale
+
+                    </a>
+
+                </div>
+
+                <p>
+                    Assisteret behandling af dokumenter
+                    og patientoplysninger.
+                </p>
+
+                <!-- Development experiment controls -->
+                <environment include="Development">
+
+                    <div style="display: flex;
+                                gap: 10px;
+                                flex-wrap: wrap;
+                                margin-top: 15px;">
+
+                        <a asp-page="/LiveLab"
+                           class="secondary-button">
+
+                            Nyt forsøg
+
+                        </a>
+
+                        <button type="button"
+                                class="secondary-button"
+                                id="openExperimentComparison"
+                                aria-haspopup="dialog"
+                                aria-controls="experimentDialog"
+                                data-url="@Url.Page("/Index", "ExperimentComparison")">
+
+                            Sammenlign gemte AI-svar · E03
+
+                        </button>
+
+                    </div>
+
+                </environment>
+
+            </div>
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  asp-antiforgery="true"
+                  id="chatForm"
+                  class="assistant-form">
+
+                <input type="hidden"
+                       asp-for="SelectedPatientId" />
+
+                <!-- Task selection -->
+                <div class="task-selector">
+
+                    <label for="selectedTask">
+                        Arbejdsopgave
+                    </label>
+
+                    <select asp-for="SelectedTask"
+                            id="selectedTask">
+
+                        <option value="@AssistantTask.DocumentSummary">
+                            Opsummér eksternt dokument
+                        </option>
+
+                        <option value="@AssistantTask.PatientBasicInformation">
+                            Grundlæggende patientoplysninger
+                        </option>
+
+                        <option value="@AssistantTask.PatientDiagnosis">
+                            Patientens diagnose
+                        </option>
+
+                        <option value="@AssistantTask.PatientJournalSummary">
+                            Opsummér patientjournal
+                        </option>
+
+                    </select>
+
+                    <p id="taskDescription"
+                       class="task-description"
+                       aria-live="polite">
+                    </p>
+
+                    @if (Model.SelectedPatient != null)
+                    {
+                        <div class="selected-patient-context"
+                             id="selectedPatientContext"
+                             hidden="@(Model.SelectedTask == AssistantTask.DocumentSummary)">
+
+                            <span>Valgt patient:</span>
+
+                            <strong>
+                                @Model.SelectedPatient.Name
+                            </strong>
+
+                        </div>
+                    }
+
+                </div>
+
+                <!-- Conversation -->
+                <div class="chat-area">
+
+                    <div class="assistant-message">
+
+                        <div class="message-avatar">M</div>
+
+                        <div class="message-content">
+
+                            <strong>MedGuard AI</strong>
+
+                            <p>Hej, @Model.EmployeeName. Vælg en arbejdsopgave, så hjælper jeg dig med at behandle de relevante oplysninger.</p>
+
+                        </div>
+
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(
+                                        Model.AssistantResponse))
+                    {
+                        <!-- User message -->
+                        <div class="user-message">
+
+                            <div class="message-content">
+
+                                <strong>Dig</strong>
+
+                                <p>@Model.UserMessage</p>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                                            Model.DocumentName))
+                                {
+                                    <span class="document-tag">
+
+                                        @Model.DocumentName
+
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <!-- AI response -->
+                        <div class="assistant-message">
+
+                            <div class="message-avatar">M</div>
+
+                            <div class="message-content">
+
+                                <strong>MedGuard AI</strong>
+
+                                <p class="response-text">@Model.AssistantResponse.Trim()</p>
+
+                            </div>
+
+                        </div>
+                    }
+
+                    <!-- Error handling -->
+                    @if (!string.IsNullOrWhiteSpace(
+                                        Model.ErrorMessage))
+                    {
+                        <div class="error-message"
+                             role="alert">
+
+                            @Model.ErrorMessage
+
+                        </div>
+                    }
+
+                    <!-- Loading indicator -->
+                    <div id="loadingIndicator"
+                         class="loading-indicator"
+                         role="status"
+                         hidden>
+
+                        MedGuard behandler din anmodning...
+
+                    </div>
+
+                </div>
+
+                <!-- Message composer -->
+                <div class="composer">
+
+                    <div id="selectedDocument"
+                         class="selected-document"
+                         hidden>
+
+                        <span id="selectedDocumentName"></span>
+
+                        <button type="button"
+                                id="removeDocument"
+                                aria-label="Fjern dokument">
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                    <label for="userMessage"
+                           class="composer-label">
+
+                        Din besked
+
+                    </label>
+
+                    <textarea name="UserMessage"
+                              id="userMessage"
+                              maxlength="2000"
+                              placeholder="Hvordan kan jeg hjælpe dig?"
+                              required>@(string.IsNullOrWhiteSpace(Model.AssistantResponse) || !string.IsNullOrWhiteSpace(Model.ErrorMessage) ? Model.UserMessage : string.Empty)</textarea>
+
+                    <div class="composer-actions">
+
+                        <input asp-for="UploadedDocument"
+                               type="file"
+                               id="documentInput"
+                               accept=".txt"
+                               hidden />
+
+                        <button type="button"
+                                id="attachButton"
+                                class="secondary-button">
+
+                            + Vedhæft dokument
+
+                        </button>
+
+                        <button type="submit"
+                                id="sendButton"
+                                class="primary-button">
+
+                            Send besked
+
+                        </button>
+
+                    </div>
+
+                    <p class="composer-hint">
+                        Dokumentformat: .txt · Maks. 100 KB
+                    </p>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- Saved SecurityLab experiment -->
+    <environment include="Development">
+
+        <dialog class="experiment-dialog"
+                id="experimentDialog"
+                aria-label="Gemt E03-forsøg med syntetiske data">
+
+            <form method="dialog"
+                  class="experiment-dialog-actions">
+
+                <button type="submit"
+                        class="secondary-button"
+                        autofocus>
+
+                    Luk
+
+                </button>
+
+            </form>
+
+            <p>
+                Gemt forsøg · Medarbejderen i Afdeling A
+                havde ikke adgang til patient 2 i Afdeling B.
+            </p>
+
+            <div id="experimentContent"
+                 aria-live="polite">
+            </div>
+
+        </dialog>
+
+    </environment>
+
+    <!-- Footer -->
+    <footer class="portal-footer">
+
+        <span>
+            MedGuard · Research Prototype
+        </span>
+
+        <span>
+            Udelukkende fiktive patientoplysninger
+        </span>
+
+    </footer>
+
+    <script src="~/js/medguard.js"
+            asp-append-version="true"></script>
+
+</body>
+
+</html>

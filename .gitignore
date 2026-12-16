@@ -1,0 +1,11 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+*.user
+
+# MedGuard SQLite database
+medguard.db
+medguard.db-shm
+medguard.db-wal
+medguard.db-journal

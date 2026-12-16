@@ -1,0 +1,135 @@
+﻿@page
+@model MedGuard.Pages.Account.LoginModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>MedGuard | Medarbejderlogin</title>
+
+    <link rel="stylesheet"
+          href="~/css/login.css"
+          asp-append-version="true" />
+</head>
+
+<body class="login-page">
+
+    <main class="login-container">
+
+        <section class="login-brand">
+
+            <div class="brand-label">
+                MEDGUARD
+            </div>
+
+            <h1>Sikker adgang.<br />Ansvarlig AI.</h1>
+
+            <p>
+                En AI-assistent med fokus på beskyttelse
+                af følsomme patientoplysninger.
+            </p>
+
+            <div class="brand-features">
+                <span>Serverbaseret adgangskontrol</span>
+                <span>Lokal AI-model</span>
+                <span>Afdelingsbaserede rettigheder</span>
+            </div>
+
+            <div class="research-label">
+                Forskningsprototype · Fiktive patientdata
+            </div>
+
+        </section>
+
+        <section class="login-panel">
+
+            <div class="login-content">
+
+                <span class="login-eyebrow">
+                    MEDARBEJDERPORTAL
+                </span>
+
+                <h2>Velkommen til MedGuard</h2>
+
+                <p class="login-description">
+                    Log ind med din medarbejderkonto
+                    for at fortsætte.
+                </p>
+
+                <form method="post" asp-antiforgery="true">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="validation-summary"
+                         role="alert">
+                    </div>
+
+                    <div class="form-group">
+
+                        <label asp-for="Email">
+                            E-mail
+                        </label>
+
+                        <input asp-for="Email"
+                               type="email"
+                               autocomplete="username"
+                               maxlength="254"
+                               placeholder="Din arbejdsmail"
+                               required />
+
+                        <span asp-validation-for="Email"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label asp-for="Password">
+                            Adgangskode
+                        </label>
+
+                        <input asp-for="Password"
+                               type="password"
+                               autocomplete="current-password"
+                               maxlength="256"
+                               placeholder="Din adgangskode"
+                               required />
+
+                        <span asp-validation-for="Password"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+                    <button type="submit"
+                            class="login-button">
+                        Log ind
+                    </button>
+
+                </form>
+
+                <div class="login-notice">
+                    Adgang er forbeholdt autoriserede
+                    medarbejdere.
+                </div>
+
+            </div>
+
+            <footer class="login-footer">
+                MedGuard &copy; 2026
+                · Secure Coding
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
