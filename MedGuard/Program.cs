@@ -1,4 +1,4 @@
-using MedGuard.Data;
+﻿using MedGuard.Data;
 using MedGuard.Identity;
 using MedGuard.Services;
 using MedGuard.Core.Interfaces;
@@ -90,7 +90,6 @@ namespace MedGuard
             builder.Services.AddScoped<PatientToolService>();
             builder.Services.AddScoped<DocumentService>();
             builder.Services.AddScoped<SecurityLogService>();
-            builder.Services.AddScoped<ExperimentResultService>();
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<EmployeeContext>();
             builder.Services.AddScoped<AssistantAccessPolicy>();

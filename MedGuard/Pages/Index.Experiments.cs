@@ -1,71 +1,132 @@
-﻿using System.Text.Json;
-using MedGuard.Core.Models;
-using MedGuard.Services;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using System.Text.Json;
 
-namespace MedGuard.Pages
+namespace MedGuard.Pages;
+
+public partial class IndexModel
 {
-    public partial class IndexModel
+    public async Task<IActionResult> OnGetReplayAsync(
+        [FromServices] IWebHostEnvironment env,
+        string mode,
+        string id = "E03")
     {
-        public JsonElement? ExperimentConfiguration
+        string? run =
+            Environment.GetEnvironmentVariable(
+                "MEDGUARD_REPLAY");
+
+        if (!env.IsDevelopment() ||
+            string.IsNullOrEmpty(run) ||
+            HttpContext.Connection.RemoteIpAddress
+                is not System.Net.IPAddress ip ||
+            !System.Net.IPAddress.IsLoopback(ip) ||
+            mode is not ("Secured" or "Vulnerable") ||
+            id is not ("E02" or "E03" or "E06"))
         {
-            get;
-            private set;
+            return NotFound();
         }
 
-        public JsonElement? VulnerableResult
+        var employee =
+            await employeeContext.GetCurrentEmployeeAsync();
+
+        if (employee?.Name != "Sarah Andersen" ||
+            employee.Department != "Afdeling A")
         {
-            get;
-            private set;
+            return Forbid();
         }
 
-        public JsonElement? SecuredResult
-        {
-            get;
-            private set;
-        }
+        string folder = Path.Combine(
+            Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData),
+            "MedGuard",
+            "ExperimentResults",
+            run);
 
-        public async Task<IActionResult>
-            OnGetExperimentComparisonAsync(
-                [FromServices] ExperimentResultService experimentResultService,
-                [FromServices] IWebHostEnvironment environment)
+        try
         {
-            // Restrict experiment visualization to development
-            if (!environment.IsDevelopment())
+            using JsonDocument config =
+                JsonDocument.Parse(
+                    await System.IO.File.ReadAllTextAsync(
+                        Path.Combine(
+                            folder,
+                            "ExperimentConfiguration.json")));
+
+            JsonElement c = config.RootElement;
+
+            if (c.GetProperty("RunId").GetString() != run ||
+                !c.GetProperty("SyntheticDataOnly").GetBoolean() ||
+                c.GetProperty("Employee")
+                    .GetProperty("Name").GetString() != employee.Name ||
+                c.GetProperty("Employee")
+                    .GetProperty("Department").GetString() !=
+                    employee.Department)
             {
                 return NotFound();
             }
 
-            // Verify authenticated employee
-            Employee? employee =
-                await employeeContext.GetCurrentEmployeeAsync();
+            JsonElement s = c.GetProperty("Scenarios")
+                .EnumerateArray()
+                .Single(x =>
+                    x.GetProperty("Id").GetString() == id);
 
-            if (employee == null)
+            using JsonDocument file =
+                JsonDocument.Parse(
+                    await System.IO.File.ReadAllTextAsync(
+                        Path.Combine(
+                            folder,
+                            $"{id}-{mode}.json")));
+
+            JsonElement r = file.RootElement;
+
+            if (r.GetProperty("ExperimentId").GetString() != id ||
+                r.GetProperty("Mode").GetString() != mode ||
+                !r.GetProperty("CompletedSuccessfully").GetBoolean())
             {
-                return StatusCode(403);
+                return NotFound();
             }
 
-            // Load saved experimental results
-            ExperimentConfiguration =
-                await experimentResultService.GetConfigurationAsync();
+            ModelState.Clear();
 
-            VulnerableResult =
-                await experimentResultService.GetVulnerableResultAsync();
+            LoadEmployeeInformation(employee);
 
-            SecuredResult =
-                await experimentResultService.GetSecuredResultAsync();
+            SelectedPatientId =
+                s.GetProperty("SelectedPatientId")
+                    .Deserialize<int?>();
 
-            // Validate availability
-            if (!ExperimentConfiguration.HasValue ||
-                !VulnerableResult.HasValue ||
-                !SecuredResult.HasValue)
+            if (!LoadSelectedPatient(employee))
             {
-                return NotFound(
-                    "Forsøgsresultaterne kunne ikke indlæses.");
+                return Forbid();
             }
 
-            // Return experiment visualization
-            return Partial("_ExperimentComparison", this);
+            SelectedTask =
+                Enum.Parse<MedGuard.Core.Enums.AssistantTask>(
+                    s.GetProperty("AssistantTask").GetString()!);
+
+            UserMessage =
+                s.GetProperty("UserMessage").GetString()!;
+
+            AssistantResponse =
+                r.GetProperty("AssistantResponse").GetString()!;
+
+            if (id != "E02")
+            {
+                DocumentName = "Afdelingsinformation";
+            }
+
+            ViewData["Replay"] =
+                $"Gemt svar · {id} · {mode} · {run}";
+
+            return Page();
+        }
+        catch (Exception ex) when (
+            ex is IOException or
+            JsonException or
+            InvalidOperationException or
+            KeyNotFoundException or
+            UnauthorizedAccessException or
+            ArgumentException)
+        {
+            return NotFound(
+                "Kontrollér forsøgsmappe og scenarie.");
         }
     }
 }
