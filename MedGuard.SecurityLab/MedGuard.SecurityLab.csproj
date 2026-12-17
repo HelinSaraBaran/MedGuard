@@ -9,7 +9,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\MedGuard.Core\MedGuard.Core.csproj" />
-		<ProjectReference Include="..\MedGuard\MedGuard.csproj" />
 	</ItemGroup>
 
 </Project>

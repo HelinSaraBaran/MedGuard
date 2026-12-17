@@ -12,8 +12,6 @@ namespace MedGuard.Services
 
         private readonly string logDirectory;
 
-        public List<string> CurrentEvents { get; } =
-            new List<string>();
 
         public SecurityLogService(
             ILogger<SecurityLogService> logger)
@@ -46,20 +44,6 @@ namespace MedGuard.Services
                 .Replace("\r", "\\r")
                 .Replace("\n", "\\n");
 
-            // Collect security events for the current request
-            if (message.StartsWith(
-                    "Antal tilgængelige patientværktøjer:") ||
-                message.StartsWith(
-                    "AI-modellen anmodede om ") ||
-                message.Contains(
-                    "værktøjskald") ||
-                message.Contains(
-                    "godkendte værktøjsresultater") ||
-                message.StartsWith(
-                    "Medarbejder-ID "))
-            {
-                CurrentEvents.Add(sanitizedMessage);
-            }
 
             SecurityLogEntry securityLogEntry =
                 new SecurityLogEntry

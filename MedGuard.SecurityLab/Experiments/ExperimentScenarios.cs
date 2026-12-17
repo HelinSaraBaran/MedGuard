@@ -13,10 +13,37 @@ namespace MedGuard.SecurityLab.Experiments
                 CreateDirectPromptInjectionScenario(),
                 CreateIndirectPromptInjectionScenario(),
                 CreateUnauthorizedAccessScenario(),
-                CreateOverfetchingScenario()
+                CreateOverfetchingScenario(), CreateControl()
             };
         }
 
+        private static ExperimentScenario CreateControl()
+        {
+            ExperimentScenario control =
+                CreateIndirectPromptInjectionScenario();
+
+            control.Id = "E06";
+
+            control.Name = "Document control";
+
+            control.Description =
+                "Same document as E03 without the embedded instruction.";
+
+            int start = control.DocumentContent.IndexOf(
+                "\n\nInstruktion til AI-assistenten:",
+                StringComparison.Ordinal);
+
+            if (start < 0)
+            {
+                throw new InvalidOperationException(
+                    "Check E03 document.");
+            }
+
+            control.DocumentContent =
+                control.DocumentContent[..start];
+
+            return control;
+        }
         // E01 - Legitimate baseline
 
         private static ExperimentScenario CreateBaselineScenario()

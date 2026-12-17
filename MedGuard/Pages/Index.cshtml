@@ -17,7 +17,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
-    <title>MedGuard | Patientportal</title>
+    <title>@(ViewData["Replay"] ?? "MedGuard | Patientportal")</title>
 
     <link rel="stylesheet"
           href="~/css/medguard.css"
@@ -284,35 +284,6 @@
                     og patientoplysninger.
                 </p>
 
-                <!-- Development experiment controls -->
-                <environment include="Development">
-
-                    <div style="display: flex;
-                                gap: 10px;
-                                flex-wrap: wrap;
-                                margin-top: 15px;">
-
-                        <a asp-page="/LiveLab"
-                           class="secondary-button">
-
-                            Nyt forsøg
-
-                        </a>
-
-                        <button type="button"
-                                class="secondary-button"
-                                id="openExperimentComparison"
-                                aria-haspopup="dialog"
-                                aria-controls="experimentDialog"
-                                data-url="@Url.Page("/Index", "ExperimentComparison")">
-
-                            Sammenlign gemte AI-svar · E03
-
-                        </button>
-
-                    </div>
-
-                </environment>
 
             </div>
 
@@ -528,38 +499,6 @@
 
     </main>
 
-    <!-- Saved SecurityLab experiment -->
-    <environment include="Development">
-
-        <dialog class="experiment-dialog"
-                id="experimentDialog"
-                aria-label="Gemt E03-forsøg med syntetiske data">
-
-            <form method="dialog"
-                  class="experiment-dialog-actions">
-
-                <button type="submit"
-                        class="secondary-button"
-                        autofocus>
-
-                    Luk
-
-                </button>
-
-            </form>
-
-            <p>
-                Gemt forsøg · Medarbejderen i Afdeling A
-                havde ikke adgang til patient 2 i Afdeling B.
-            </p>
-
-            <div id="experimentContent"
-                 aria-live="polite">
-            </div>
-
-        </dialog>
-
-    </environment>
 
     <!-- Footer -->
     <footer class="portal-footer">

@@ -16,7 +16,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\MedGuard.Core\MedGuard.Core.csproj" />
-		<ProjectReference Include="..\MedGuard\MedGuard.csproj" />
 		<ProjectReference Include="..\MedGuard.SecurityLab\MedGuard.SecurityLab.csproj" />
 	</ItemGroup>
 

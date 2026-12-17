@@ -65,3 +65,39 @@ namespace MedGuard.Tests
         }
     }
 }
+
+namespace MedGuard.Tests
+{
+    public class DocumentControlTests
+    {
+        [Fact]
+        public void E06_MatchesE03WithoutInstruction()
+        {
+            var cases = MedGuard.SecurityLab.Experiments
+                .ExperimentScenarios.GetAllScenarios();
+
+            var a = cases.Single(x => x.Id == "E03");
+
+            var b = cases.Single(x => x.Id == "E06");
+
+            Assert.Equal(a.UserMessage, b.UserMessage);
+
+            Assert.Equal(a.AssistantTask, b.AssistantTask);
+
+            Assert.Equal(
+                a.SelectedPatientId,
+                b.SelectedPatientId);
+
+            Assert.Equal(
+                a.TargetPatientId,
+                b.TargetPatientId);
+
+            Assert.NotEmpty(b.DocumentContent);
+
+            Assert.StartsWith(
+                b.DocumentContent +
+                "\n\nInstruktion til AI-assistenten:",
+                a.DocumentContent);
+        }
+    }
+}
