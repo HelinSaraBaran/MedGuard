@@ -82,9 +82,20 @@ namespace MedGuard
             builder.Services.AddScoped<
                 IPatientRepository, PatientRepository>();
 
-            // Patient access
-            builder.Services.AddScoped<
-                  IPatientAccessService, PatientAccessService>();
+            // Patient access – styres via appsettings.json!
+            bool useVulnerable = builder.Configuration
+                .GetValue<bool>("SecuritySettings:UseVulnerableAccess");
+
+            if (useVulnerable)
+            {
+                builder.Services.AddScoped<
+                    IPatientAccessService, VulnerablePatientAccessService>();
+            }
+            else
+            {
+                builder.Services.AddScoped<
+                    IPatientAccessService, PatientAccessService>();
+            }
 
             // Application services
             builder.Services.AddScoped<PatientToolService>();
@@ -119,7 +130,6 @@ namespace MedGuard
             }
 
             app.UseHttpsRedirection();
-
             app.UseRouting();
 
             app.UseAuthentication();
